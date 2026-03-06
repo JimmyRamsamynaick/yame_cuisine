@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  slug  String @unique
+  recipes Recipe[]
+}
+
+model Tag {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  slug  String @unique
+  recipes RecipeTag[]
+}
+
+model Recipe {
+  id            Int       @id @default(autoincrement())
+  name          String
+  slug          String    @unique
+  shortDesc     String
+  longDesc      String
+  imageUrl      String?
+  prepTimeMin   Int
+  cookTimeMin   Int
+  portions      Int
+  difficulty    String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  categoryId    Int
+  category      Category  @relation(fields: [categoryId], references: [id])
+
+  ingredients   Ingredient[]
+  steps         InstructionStep[]
+  nutrition     Nutrition?
+  tags          RecipeTag[]
+}
+
+model Ingredient {
+  id        Int    @id @default(autoincrement())
+  text      String
+  recipeId  Int
+  recipe    Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
+
+model InstructionStep {
+  id        Int    @id @default(autoincrement())
+  order     Int
+  text      String
+  recipeId  Int
+  recipe    Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
+
+model Nutrition {
+  id        Int    @id @default(autoincrement())
+  calories  Int
+  proteins  Float
+  carbs     Float
+  fats      Float
+  fibers    Float
+  recipeId  Int    @unique
+  recipe    Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
+
+model RecipeTag {
+  recipeId Int
+  tagId    Int
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, tagId])
+}

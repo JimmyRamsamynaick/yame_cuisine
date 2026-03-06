@@ -1,0 +1,13 @@
+import { NextResponse } from "next/server";
+import { adminCookieName } from "@/lib/auth";
+
+export async function POST() {
+  const res = NextResponse.json({ ok: true });
+  res.cookies.set(adminCookieName(), "", {
+    httpOnly: true,
+    path: "/",
+    maxAge: 0,
+    secure: process.env.NODE_ENV === "production",
+  });
+  return res;
+}
